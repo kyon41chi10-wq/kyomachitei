@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京町亭 アプリ一覧</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6b4f3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="京町亭アプリ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: #f5f3ee;
+    color: #333;
+    min-height: 100vh;
+  }
+  header {
+    background: #6b4f3a;
+    color: #fff;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: .1em; }
+  header p { margin: 6px 0 0; font-size: .9rem; opacity: .85; }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  a.card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 16px;
+    background: #fff;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    border-top: 6px solid var(--c);
+    transition: transform .15s, box-shadow .15s;
+  }
+  a.card:hover, a.card:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,.15);
+    outline: none;
+  }
+  .icon { font-size: 2.6rem; line-height: 1; }
+  .name { font-size: 1.15rem; font-weight: bold; }
+  footer { text-align: center; font-size: .8rem; color: #888; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>京町亭 アプリ一覧</h1>
+  <p>使いたいアプリをタップしてください</p>
+</header>
+
+<main>
+  <a class="card" style="--c:#4a90d9" href="https://kyon41chi10-wq.github.io/enquete/">
+    <span class="icon">📝</span><span class="name">スタッフアンケート</span>
+  </a>
+  <a class="card" style="--c:#5aa469" href="https://kyon41chi10-wq.github.io/hyoka/">
+    <span class="icon">✅</span><span class="name">第三者評価</span>
+  </a>
+  <a class="card" style="--c:#d9822b" href="https://kyon41chi10-wq.github.io/jinji-kouka/admin.html">
+    <span class="icon">👤</span><span class="name">人事考課</span>
+  </a>
+  <a class="card" style="--c:#9b59b6" href="https://kyon41chi10-wq.github.io/kaigi/kenshukanri.html">
+    <span class="icon">🎓</span><span class="name">WEB研修管理</span>
+  </a>
+  <a class="card" style="--c:#c0504d" href="https://kyon41chi10-wq.github.io/kaigi">
+    <span class="icon">💬</span><span class="name">会議</span>
+  </a>
+</main>
+
+<footer>京町亭</footer>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
+</script>
+</body>
+</html>
