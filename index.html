@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="京町亭アプリ">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   /* =========================================================
      Design tokens
@@ -85,7 +85,8 @@
     z-index: 2;
     color: #f6e9d6;
     background: linear-gradient(100deg, var(--brown-900) 0%, var(--brown-800) 45%, #5a3a24 100%);
-    padding-top: env(safe-area-inset-top);
+    padding-top: constant(safe-area-inset-top);
+    padding-top: env(safe-area-inset-top, 0px);
     overflow: hidden;
   }
   /* 右側の青海波（控えめ・フェードアウト） */
