@@ -712,6 +712,10 @@
   .pc-item-action svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .pc-item:hover .pc-item-action { background: var(--beige-100); }
   .pc-item.is-copied .pc-item-action { background: var(--brown-800); color: #fbf1e3; box-shadow: none; }
+  .pc-group { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--brown-800); }
+  .pc-group span { font-size: 11.5px; font-weight: 500; color: var(--text-3); letter-spacing: .02em; }
+  #pcWebList { margin-bottom: 22px; }
+  a.pc-item { text-decoration: none; color: inherit; }
   .pc-toast { min-height: 1.6em; margin: 12px 0 0; text-align: center; font-size: 13px !important; color: var(--brown-700); }
 
   @media (prefers-reduced-motion: reduce) {
@@ -772,6 +776,17 @@
   <symbol id="i-receipt" viewBox="0 0 24 24">
     <path d="M5.75 2.75h12.5v18.5l-2.1-1.4-2.05 1.4-2.1-1.4-2.05 1.4-2.1-1.4-2.1 1.4z"/>
     <path d="M9 7.5h6M9 11h6M9 14.5h3.5"/>
+  </symbol>
+  <symbol id="i-firstaid" viewBox="0 0 24 24">
+    <rect x="3.25" y="6.75" width="17.5" height="13" rx="2.5"/>
+    <path d="M9 6.75V5.25a1.5 1.5 0 011.5-1.5h3a1.5 1.5 0 011.5 1.5v1.5"/>
+    <path d="M12 10.25v6M9 13.25h6"/>
+  </symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24">
+    <circle cx="13" cy="4.5" r="1.75"/>
+    <path d="M10.5 21l2-6 2.5 2.5v3.5"/>
+    <path d="M12.5 15l-1-5.5 3 1.5 2.5 2.5"/>
+    <path d="M11.5 9.5l-3 1.5-1 3.5"/>
   </symbol>
   <symbol id="i-bowl" viewBox="0 0 24 24">
     <path d="M3 11.75h18c0 4.4-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8z"/>
@@ -876,7 +891,7 @@
             <span class="app-icon" aria-hidden="true"><svg><use href="#i-monitor"/></svg></span>
             <span class="app-body">
               <span class="app-name">PCアプリ</span>
-              <span class="app-desc">事務所の共有フォルダのアプリ</span>
+              <span class="app-desc">パソコンで使うアプリ</span>
               <span class="app-note">※PC限定</span>
             </span>
             <span class="app-chevron" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
@@ -926,13 +941,17 @@
   </div>
 </dialog>
 
-<!-- PCアプリ（事務所の共有フォルダ） -->
+<!-- PCアプリ（WEBのアプリ＋事務所の共有フォルダのアプリ） -->
 <dialog class="vault pcapps" id="pcApps" aria-labelledby="pcapps-title">
   <div class="v-head">
     <h2 id="pcapps-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-monitor"/></svg>PCアプリ</h2>
     <button class="v-icon-btn pc-close" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="v-body">
+    <h3 class="pc-group">WEBのアプリ<span>押すと新しいタブで開きます</span></h3>
+    <ul class="pc-list" id="pcWebList"></ul>
+
+    <h3 class="pc-group">共有フォルダのアプリ<span>押すと場所をコピーします</span></h3>
     <div class="pc-guide">
       <p class="pc-guide-title">開き方</p>
       <p>アプリを押すと、ファイルの場所がコピーされます。</p>
@@ -1084,6 +1103,24 @@
       { name: 'WEB発注精算', desc: 'WEB発注の精算', icon: 'i-receipt', path: '13.小口現金出納帳\\清算用\\京町亭WEB発注精算.html' },
       { name: '献立づくり帳', desc: '献立の作成', icon: 'i-bowl', path: '45.★食事関係★\\献立づくり帳\\献立づくり帳.html' }
     ];
+    var WEB = [
+      { name: '処置表', desc: '処置の記録・確認', icon: 'i-firstaid', url: 'https://care-app-lac.vercel.app/' },
+      { name: '機能訓練', desc: '個別機能訓練ナビ', icon: 'i-walk', url: 'https://kinou-navi.vercel.app/' }
+    ];
+    var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8"/><path d="M17.5 13.5v4.5a2 2 0 01-2 2H6a2 2 0 01-2-2V8.5a2 2 0 012-2h4.5"/></svg>';
+    var webList = document.getElementById('pcWebList');
+    WEB.forEach(function (a) {
+      var li = document.createElement('li');
+      var link = document.createElement('a');
+      link.className = 'pc-item'; link.href = a.url; link.target = '_blank'; link.rel = 'noopener';
+      link.innerHTML = '<span class="mini" aria-hidden="true"><svg><use href="#' + a.icon + '"/></svg></span>' +
+        '<span class="pc-item-body"><span class="pc-item-name"></span><span class="pc-item-desc"></span></span>' +
+        '<span class="pc-item-action">' + OPEN + '<span>開く</span></span>';
+      link.querySelector('.pc-item-name').textContent = a.name;
+      link.querySelector('.pc-item-desc').textContent = a.desc;
+      li.appendChild(link); webList.appendChild(li);
+    });
+
     var dlg = document.getElementById('pcApps');
     var list = document.getElementById('pcList');
     var toast = document.getElementById('pcToast');
