@@ -495,6 +495,154 @@
     .scenery .pagoda { display: none; }
   }
 
+  /* =========================================================
+     パスワード保管庫
+     ========================================================= */
+  .vault-btn {
+    position: absolute;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 2;
+    width: 36px; height: 36px;
+    border: 0; border-radius: 50%;
+    background: transparent;
+    color: #f3e3cb;
+    opacity: .38;
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: opacity .2s var(--ease), background-color .2s var(--ease);
+  }
+  .vault-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .vault-btn:hover { opacity: .85; background: rgba(255, 255, 255, .08); }
+  .vault-btn:focus-visible { opacity: 1; outline: 2px solid var(--gold-300); outline-offset: 2px; }
+
+  .vault {
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(86vh, 760px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ivory);
+    color: var(--text);
+    box-shadow: 0 24px 60px -12px rgba(40, 24, 14, .45);
+    overflow: hidden;
+  }
+  .vault[open] { display: flex; flex-direction: column; }
+  .vault::backdrop { background: rgba(40, 24, 14, .45); backdrop-filter: blur(2px); }
+
+  .v-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 14px 14px 22px;
+    background: linear-gradient(100deg, var(--brown-900), var(--brown-800));
+    color: #f6e8d3;
+    flex: none;
+  }
+  .v-head h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+  .v-head h2 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .v-head .v-icon-btn { color: #f6e8d3; }
+  .v-head .v-icon-btn:hover { background: rgba(255, 255, 255, .1); }
+
+  .v-body { padding: 22px; overflow-y: auto; }
+  .v-body[hidden] { display: none; }
+  .v-lead { margin: 0 0 12px; font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+  .v-body p { font-size: 14px; }
+  .v-muted { color: var(--text-2); font-size: 13px !important; }
+  .v-hints { margin: 0 0 16px; padding-left: 1.2em; font-size: 13px; color: var(--text-2); }
+  .v-hints li + li { margin-top: 2px; }
+
+  .v-field { display: block; margin-bottom: 14px; }
+  .v-field > span:first-child { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .04em; }
+  .v-field em { font-style: normal; font-size: 11px; color: var(--brown-500); margin-left: 4px; }
+  .v-field input, .v-field textarea, .v-search {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit; font-size: 16px; /* iOSのズーム防止 */
+    color: var(--text);
+    background: #fff;
+    border: 1px solid rgba(120, 84, 52, .25);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .v-field textarea { resize: vertical; min-height: 64px; }
+  .v-field input:focus, .v-field textarea:focus, .v-search:focus { border-color: var(--brown-500); box-shadow: 0 0 0 3px rgba(138, 100, 68, .15); }
+  .v-pass-wrap { position: relative; display: block; }
+  .v-pass-wrap input { padding-right: 46px; }
+  .v-pass-wrap .v-icon-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+
+  .v-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #f8e6e0; color: #8a2f1c; font-size: 13px !important; }
+  .v-error[hidden], .v-info[hidden] { display: none; }
+  .v-info { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--beige-100); color: var(--brown-700); font-size: 13px !important; }
+
+  .v-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .v-actions-split { justify-content: space-between; }
+  .v-spacer { flex: 1; }
+  .v-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 42px; padding: 0 20px;
+    border-radius: 999px; border: 1px solid transparent;
+    font: inherit; font-size: 14px; font-weight: 600; letter-spacing: .06em;
+    cursor: pointer; text-decoration: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .v-btn:disabled { opacity: .55; cursor: default; }
+  .v-btn-primary { background: var(--brown-800); color: #fbf1e3; }
+  .v-btn-primary:hover:not(:disabled) { background: var(--brown-700); }
+  .v-btn-outline { background: transparent; color: var(--brown-800); border-color: rgba(74, 46, 29, .45); }
+  .v-btn-outline:hover { background: var(--beige-100); }
+  .v-btn-ghost { background: transparent; color: var(--text-2); }
+  .v-btn-ghost:hover { background: var(--beige-100); }
+  .v-btn-danger { background: transparent; color: #a03a22; border-color: rgba(160, 58, 34, .35); }
+  .v-btn-danger:hover { background: #f8e6e0; }
+  .v-btn:focus-visible, .v-icon-btn:focus-visible, .v-link-btn:focus-visible { outline: 2px solid var(--brown-500); outline-offset: 2px; }
+
+  .v-icon-btn {
+    flex: none;
+    width: 36px; height: 36px;
+    border: 0; border-radius: 8px;
+    background: transparent; color: var(--brown-700);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .v-icon-btn:hover { background: var(--beige-100); }
+  .v-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .v-icon-btn.is-on { color: var(--brown-900); background: var(--beige-200); }
+  .v-icon-btn.is-done { color: #2f7a43; }
+
+  .v-dirty { margin-bottom: 16px; padding: 14px 16px; border-radius: 10px; background: var(--beige-100); box-shadow: inset 0 0 0 1px rgba(138, 100, 68, .18); }
+  .v-dirty[hidden] { display: none; }
+  .v-dirty p { margin: 0 0 10px; font-size: 13px; color: var(--brown-700); }
+
+  .v-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .v-search { flex: 1; min-width: 0; padding: 9px 12px; }
+  .v-count { font-size: 13px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .v-toolbar .v-btn { min-height: 40px; padding: 0 16px; white-space: nowrap; }
+
+  .v-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .v-item { padding: 12px 14px; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .v-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .v-item-name { font-size: 15px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; }
+  .v-link-btn { border: 0; background: none; padding: 4px 6px; border-radius: 6px; font: inherit; font-size: 12.5px; color: var(--brown-500); cursor: pointer; }
+  .v-link-btn:hover { background: var(--beige-100); }
+  .v-row { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+  .v-label { flex: none; width: 34px; font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--text-3); }
+  .v-value { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .v-secret { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .04em; }
+  .v-url { color: var(--brown-700); }
+  .v-note { margin: 6px 0 0; font-size: 12.5px !important; color: var(--text-2); white-space: pre-wrap; }
+
+  .v-steps { margin: 0 0 12px; padding-left: 1.4em; font-size: 14px; }
+  .v-steps li + li { margin-top: 4px; }
+
+  @media (max-width: 640px) {
+    .vault { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+    .v-head { padding-top: calc(env(safe-area-inset-top) + 12px); }
+    .v-body { padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); flex: 1; }
+    .v-toolbar { flex-wrap: wrap; }
+    .v-search { flex-basis: 100%; }
+    .v-toolbar .v-add { margin-left: auto; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
   }
@@ -643,7 +791,92 @@
       <path d="M0 210C200 186 420 178 640 196s460 20 800-40" fill="none" stroke="#e7cfae" stroke-width="1" opacity=".6"/>
     </svg>
   </div>
+  <!-- 管理者用：パスワード保管庫の入口（控えめな鍵マーク） -->
+  <button class="vault-btn" id="vaultBtn" type="button" aria-label="管理者用" title="管理者用">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>
+  </button>
 </main>
+
+<!-- パスワード保管庫 -->
+<dialog class="vault" id="vault" aria-labelledby="vault-title">
+  <div class="v-head">
+    <h2 id="vault-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>パスワード保管庫</h2>
+    <button class="v-close v-icon-btn" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div data-view="loading" class="v-body"><p class="v-muted">読み込み中…</p></div>
+
+  <form data-view="setup" class="v-body v-setup-form" hidden>
+    <p class="v-lead">はじめに、保管庫を開くための<strong>合言葉</strong>を決めてください。</p>
+    <ul class="v-hints">
+      <li>12文字以上（長いほど安全です）</li>
+      <li>忘れると一覧を開けなくなります。誰にも教えず、大切に控えてください。</li>
+    </ul>
+    <label class="v-field"><span>合言葉</span><input id="v-new1" type="password" autocomplete="new-password" data-autofocus required></label>
+    <label class="v-field"><span>合言葉（確認）</span><input id="v-new2" type="password" autocomplete="new-password" required></label>
+    <p class="v-error v-setup-error" role="alert" hidden></p>
+    <div class="v-actions"><button class="v-btn v-btn-primary" type="submit">作成する</button></div>
+  </form>
+
+  <form data-view="unlock" class="v-body v-unlock-form" hidden>
+    <p class="v-lead">合言葉を入力してください。</p>
+    <label class="v-field"><span>合言葉</span><input id="v-pass" type="password" autocomplete="current-password" data-autofocus></label>
+    <p class="v-error v-unlock-error" role="alert" hidden></p>
+    <p class="v-info v-pending-note" hidden>この端末に、まだ公開サイトへ保存していない変更があります。</p>
+    <div class="v-actions"><button class="v-btn v-btn-primary" type="submit">開く</button></div>
+  </form>
+
+  <div data-view="list" class="v-body" hidden>
+    <div class="v-dirty" hidden>
+      <p>変更があります。公開サイトに保存すると、他の端末でも見られるようになります。</p>
+      <button class="v-btn v-btn-primary v-publish" type="button">公開サイトに保存</button>
+    </div>
+    <div class="v-toolbar">
+      <input class="v-search" type="search" placeholder="検索" aria-label="検索">
+      <span class="v-count"></span>
+      <button class="v-btn v-btn-outline v-add" type="button">＋ 追加</button>
+    </div>
+    <ul class="v-list"></ul>
+    <p class="v-muted v-empty" hidden></p>
+    <div class="v-actions v-actions-split">
+      <button class="v-btn v-btn-ghost v-lock" type="button">ロックする</button>
+      <button class="v-btn v-btn-outline v-close" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <form data-view="edit" class="v-body v-edit-form" hidden>
+    <p class="v-lead v-edit-title">追加</p>
+    <label class="v-field"><span>サービス名 <em>必須</em></span><input id="v-f-service" type="text" autocomplete="off" data-autofocus></label>
+    <label class="v-field"><span>ID・ユーザー名</span><input id="v-f-user" type="text" autocomplete="off"></label>
+    <label class="v-field"><span>パスワード <em>必須</em></span>
+      <span class="v-pass-wrap"><input id="v-f-pass" type="password" autocomplete="off"><button class="v-icon-btn v-toggle-pass" type="button" aria-label="表示切り替え"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+    </label>
+    <label class="v-field"><span>URL</span><input id="v-f-url" type="url" inputmode="url" autocomplete="off" placeholder="https://"></label>
+    <label class="v-field"><span>メモ</span><textarea id="v-f-note" rows="2"></textarea></label>
+    <p class="v-error v-edit-error" role="alert" hidden></p>
+    <div class="v-actions v-actions-split">
+      <button class="v-btn v-btn-danger v-delete" type="button" hidden>削除</button>
+      <span class="v-spacer"></span>
+      <button class="v-btn v-btn-ghost v-cancel" type="button">キャンセル</button>
+      <button class="v-btn v-btn-primary" type="submit">保存</button>
+    </div>
+  </form>
+
+  <div data-view="publish" class="v-body" hidden>
+    <p class="v-lead">保存用ファイル <strong>vault.json</strong> をダウンロードしました。</p>
+    <p>次の手順で公開サイトに保存してください（中身は暗号化されています）。</p>
+    <ol class="v-steps">
+      <li>下のボタンでGitHubのアップロード画面を開く</li>
+      <li>ダウンロードした <strong>vault.json</strong> を画面に入れる</li>
+      <li>一番下の緑の「Commit changes」を押す</li>
+    </ol>
+    <p class="v-muted">1〜2分ほどで、他の端末からも新しい一覧が見られるようになります。</p>
+    <div class="v-actions v-actions-split">
+      <button class="v-btn v-btn-ghost v-publish-back" type="button">一覧に戻る</button>
+      <a class="v-btn v-btn-primary v-upload-link" target="_blank" rel="noopener">GitHubを開く</a>
+    </div>
+  </div>
+</dialog>
 
 <!-- スマホ用メニュー -->
 <div class="drawer-backdrop" id="backdrop"></div>
@@ -662,6 +895,7 @@
   <span class="drawer-disabled" aria-disabled="true"><span class="mini"><svg><use href="#i-calendar"/></svg></span>会議<small class="drawer-note">準備中</small></span>
 </nav>
 
+<script src="vault.js" defer></script>
 <script>
   /* ---------- 日付 ---------- */
   (function () {
