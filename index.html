@@ -384,7 +384,46 @@
   }
   .drawer a:hover, .drawer a:focus-visible { background: var(--beige-100); outline: none; }
   .drawer a .mini { width: 36px; height: 36px; border-radius: 50%; background: var(--beige-200); color: var(--brown-800); display: grid; place-items: center; flex: none; }
-  .drawer a .mini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .drawer a .mini svg, .drawer-disabled .mini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .drawer-disabled {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 8px; font-size: 15px; font-weight: 600; letter-spacing: .05em;
+    color: var(--text-3); cursor: not-allowed;
+  }
+  .drawer-disabled .mini { width: 36px; height: 36px; border-radius: 50%; background: #ece5dc; color: #a8988a; display: grid; place-items: center; flex: none; }
+  .drawer-note { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--text-3); letter-spacing: .04em; }
+
+  /* ---------- 注記・準備中 ---------- */
+  .app-note {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--brown-500);
+  }
+  .app-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--brown-500);
+    background: rgba(138, 100, 68, .10);
+    box-shadow: inset 0 0 0 1px rgba(138, 100, 68, .18);
+  }
+  .app.is-disabled {
+    cursor: not-allowed;
+    background: linear-gradient(160deg, #f7f1e9 0%, #f3ece2 100%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .app.is-disabled:hover { transform: none; box-shadow: inset 0 0 0 1px var(--line); }
+  .app.is-disabled .app-icon { background: #ebe3d8; color: #a8988a; transform: none; }
+  .app.is-disabled .app-name { color: var(--text-3); }
+  .app.is-disabled .app-desc { color: #b3a598; }
+  .app.is-disabled::after { opacity: .07; }
 
   /* =========================================================
      Responsive
@@ -553,16 +592,6 @@
           </a>
         </li>
         <li>
-          <a class="app" href="https://kyon41chi10-wq.github.io/jinji-kouka/admin.html">
-            <span class="app-icon" aria-hidden="true"><svg><use href="#i-people"/></svg></span>
-            <span class="app-body">
-              <span class="app-name">人事考課</span>
-              <span class="app-desc">人事考課の管理</span>
-            </span>
-            <span class="app-chevron" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
-          </a>
-        </li>
-        <li>
           <a class="app" href="https://kyon41chi10-wq.github.io/kaigi/kenshukanri.html">
             <span class="app-icon" aria-hidden="true"><svg><use href="#i-laptop"/></svg></span>
             <span class="app-body">
@@ -573,14 +602,25 @@
           </a>
         </li>
         <li>
-          <a class="app" href="https://kyon41chi10-wq.github.io/kaigi">
+          <a class="app" href="https://kyon41chi10-wq.github.io/jinji-kouka/admin.html">
+            <span class="app-icon" aria-hidden="true"><svg><use href="#i-people"/></svg></span>
+            <span class="app-body">
+              <span class="app-name">人事考課</span>
+              <span class="app-desc">人事考課の管理</span>
+              <span class="app-note">※管理者のみ</span>
+            </span>
+            <span class="app-chevron" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
+          </a>
+        </li>
+        <li>
+          <div class="app is-disabled" aria-disabled="true">
             <span class="app-icon" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span>
             <span class="app-body">
               <span class="app-name">会議</span>
               <span class="app-desc">会議ボード</span>
+              <span class="app-badge">準備中 <span lang="en">Coming soon</span></span>
             </span>
-            <span class="app-chevron" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
-          </a>
+          </div>
         </li>
       </ul>
     </section>
@@ -616,9 +656,9 @@
   <div class="drawer-date" id="drawerDate"></div>
   <a href="https://kyon41chi10-wq.github.io/enquete/"><span class="mini"><svg><use href="#i-survey"/></svg></span>スタッフアンケート</a>
   <a href="https://kyon41chi10-wq.github.io/hyoka/"><span class="mini"><svg><use href="#i-shield"/></svg></span>第三者評価</a>
-  <a href="https://kyon41chi10-wq.github.io/jinji-kouka/admin.html"><span class="mini"><svg><use href="#i-people"/></svg></span>人事考課</a>
   <a href="https://kyon41chi10-wq.github.io/kaigi/kenshukanri.html"><span class="mini"><svg><use href="#i-laptop"/></svg></span>WEB研修管理</a>
-  <a href="https://kyon41chi10-wq.github.io/kaigi"><span class="mini"><svg><use href="#i-calendar"/></svg></span>会議</a>
+  <a href="https://kyon41chi10-wq.github.io/jinji-kouka/admin.html"><span class="mini"><svg><use href="#i-people"/></svg></span>人事考課<small class="drawer-note">※管理者のみ</small></a>
+  <span class="drawer-disabled" aria-disabled="true"><span class="mini"><svg><use href="#i-calendar"/></svg></span>会議<small class="drawer-note">準備中</small></span>
 </nav>
 
 <script>
