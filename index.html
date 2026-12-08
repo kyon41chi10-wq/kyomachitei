@@ -643,6 +643,77 @@
     .v-toolbar .v-add { margin-left: auto; }
   }
 
+  /* =========================================================
+     PCアプリ（PC限定）
+     ========================================================= */
+  .pc-only { display: none; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+    .pc-only { display: block; }
+  }
+  button.app {
+    width: 100%;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pcapps .v-head h2 svg { stroke-width: 1.5; }
+  .pc-guide {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--beige-100);
+    box-shadow: inset 0 0 0 1px rgba(138, 100, 68, .16);
+    font-size: 13px;
+    color: var(--brown-700);
+  }
+  .pc-guide p { margin: 0; font-size: 13px; }
+  .pc-guide-title { font-weight: 700; letter-spacing: .08em; margin-bottom: 4px !important; }
+  .pc-guide ol { margin: 8px 0 6px; padding-left: 1.4em; }
+  .pc-guide li + li { margin-top: 3px; }
+  .pc-guide-note { color: var(--text-3); font-size: 12px !important; }
+  .pc-guide kbd {
+    display: inline-block; min-width: 1.6em; padding: 0 6px;
+    border-radius: 4px; background: #fff; box-shadow: inset 0 -1px 0 rgba(74, 46, 29, .2), 0 0 0 1px rgba(74, 46, 29, .15);
+    font: 600 11.5px/1.7 var(--gothic); text-align: center; color: var(--brown-800);
+  }
+  .pc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pcapps .v-body { overflow-x: hidden; }
+  .pc-item {
+    width: 100%;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px;
+    border: 0; border-radius: 10px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font: inherit; text-align: left; color: inherit;
+    cursor: pointer;
+    transition: box-shadow .2s var(--ease), background-color .2s var(--ease);
+  }
+  .pc-item:hover { box-shadow: inset 0 0 0 1px rgba(120, 84, 52, .3), 0 4px 12px -4px rgba(74, 46, 29, .15); }
+  .pc-item:focus-visible { outline: 2px solid var(--brown-500); outline-offset: 2px; }
+  .pc-item .mini {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f6ebdc 0%, var(--beige-200) 70%, #ead8bf 100%);
+    color: var(--brown-800); display: grid; place-items: center;
+  }
+  .pc-item .mini svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+  .pc-item-body { flex: 1; min-width: 0; }
+  .pc-item-name { display: block; font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+  .pc-item-desc { display: block; font-size: 12px; color: var(--text-2); margin-top: 1px; }
+  .pc-item-path { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc-item-action {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    color: var(--brown-800); box-shadow: inset 0 0 0 1px rgba(74, 46, 29, .35);
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .pc-item-action svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .pc-item:hover .pc-item-action { background: var(--beige-100); }
+  .pc-item.is-copied .pc-item-action { background: var(--brown-800); color: #fbf1e3; box-shadow: none; }
+  .pc-toast { min-height: 1.6em; margin: 12px 0 0; text-align: center; font-size: 13px !important; color: var(--brown-700); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
   }
@@ -678,6 +749,35 @@
     <path d="M7.75 13.25h.01M12 13.25h.01M16.25 13.25h.01M7.75 17h.01M12 17h.01M16.25 17h.01" stroke-width="2.4"/>
   </symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="2.75" y="3.75" width="18.5" height="12.5" rx="1.75"/>
+    <path d="M9 20.25h6M12 16.25v4"/>
+    <path d="M6.5 8h4M6.5 11h7"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M3.75 3.75v16.5h16.5"/>
+    <path d="M8 16.5v-4M12 16.5V8.5M16 16.5v-6.5"/>
+  </symbol>
+  <symbol id="i-shift" viewBox="0 0 24 24">
+    <rect x="3.25" y="4.75" width="17.5" height="16" rx="2"/>
+    <path d="M3.25 9.5h17.5M8 2.75v4M16 2.75v4"/>
+    <circle cx="15.5" cy="15.25" r="3"/>
+    <path d="M15.5 13.75v1.6l1 .9M6.75 13h4M6.75 16.5h3"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M3.75 7.5L12 3.25l8.25 4.25v9L12 20.75 3.75 16.5z"/>
+    <path d="M3.75 7.5L12 11.75l8.25-4.25M12 11.75v9"/>
+    <path d="M7.9 5.4l8.2 4.25"/>
+  </symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24">
+    <path d="M5.75 2.75h12.5v18.5l-2.1-1.4-2.05 1.4-2.1-1.4-2.05 1.4-2.1-1.4-2.1 1.4z"/>
+    <path d="M9 7.5h6M9 11h6M9 14.5h3.5"/>
+  </symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24">
+    <path d="M3 11.75h18c0 4.4-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8z"/>
+    <path d="M9.5 19.75v1.5h5v-1.5"/>
+    <path d="M14 3.25l5.5 6.5M17.5 3.25l3.5 6"/>
+  </symbol>
 </svg>
 
 <header class="header">
@@ -770,6 +870,17 @@
               <span class="app-badge">準備中 <span lang="en">Coming soon</span></span>
             </span>
           </div>
+        </li>
+        <li class="pc-only">
+          <button class="app" type="button" id="pcAppsBtn" aria-haspopup="dialog">
+            <span class="app-icon" aria-hidden="true"><svg><use href="#i-monitor"/></svg></span>
+            <span class="app-body">
+              <span class="app-name">PCアプリ</span>
+              <span class="app-desc">事務所の共有フォルダのアプリ</span>
+              <span class="app-note">※PC限定</span>
+            </span>
+            <span class="app-chevron" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
+          </button>
         </li>
       </ul>
     </section>
@@ -878,6 +989,28 @@
   </div>
 </dialog>
 
+<!-- PCアプリ（事務所の共有フォルダ） -->
+<dialog class="vault pcapps" id="pcApps" aria-labelledby="pcapps-title">
+  <div class="v-head">
+    <h2 id="pcapps-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-monitor"/></svg>PCアプリ</h2>
+    <button class="v-icon-btn pc-close" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="v-body">
+    <div class="pc-guide">
+      <p class="pc-guide-title">開き方</p>
+      <p>アプリを押すと、ファイルの場所がコピーされます。</p>
+      <ol>
+        <li><kbd>Windows</kbd> ＋ <kbd>E</kbd> でエクスプローラーを開く</li>
+        <li>上のアドレス欄をクリックして <kbd>Ctrl</kbd> ＋ <kbd>V</kbd></li>
+        <li><kbd>Enter</kbd> を押すとアプリが開きます</li>
+      </ol>
+      <p class="pc-guide-note">※事務所の共有フォルダにつながっているPCでのみ開けます。</p>
+    </div>
+    <ul class="pc-list" id="pcList"></ul>
+    <p class="pc-toast" id="pcToast" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <!-- スマホ用メニュー -->
 <div class="drawer-backdrop" id="backdrop"></div>
 <nav class="drawer" id="drawer" aria-label="アプリケーション一覧" aria-hidden="true" inert>
@@ -975,6 +1108,66 @@
     close.addEventListener('click', function () { setOpen(false); });
     backdrop.addEventListener('click', function () { setOpen(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('menu-open')) setOpen(false); });
+  })();
+
+  /* ---------- PCアプリ（共有フォルダのアプリ） ---------- */
+  (function () {
+    var BASE = '\\\\LS210DF1A\\share\\B.小規模 京町亭　データ\\';
+    var APPS = [
+      { name: '月末集計', desc: '月末の集計', icon: 'i-chart', path: '12.月初書類\\令和8年度\\京町亭_月末集計.html' },
+      { name: '勤務表', desc: '勤務表ボード', icon: 'i-shift', path: '7.勤務表\\勤務表アプリ\\京町亭_勤務表アプリ.html' },
+      { name: '介護用品管理', desc: '介護用品の管理', icon: 'i-box', path: '13.小口現金出納帳\\清算用\\介護用品管理.html' },
+      { name: 'WEB発注精算', desc: 'WEB発注の精算', icon: 'i-receipt', path: '13.小口現金出納帳\\清算用\\京町亭WEB発注精算.html' },
+      { name: '献立づくり帳', desc: '献立の作成', icon: 'i-bowl', path: '45.★食事関係★\\献立づくり帳\\献立づくり帳.html' }
+    ];
+    var dlg = document.getElementById('pcApps');
+    var list = document.getElementById('pcList');
+    var toast = document.getElementById('pcToast');
+    var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/></svg>';
+
+    function copy(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } finally { ta.remove(); }
+      return Promise.resolve();
+    }
+
+    APPS.forEach(function (a) {
+      var full = BASE + a.path;
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pc-item'; b.title = full;
+      b.innerHTML = '<span class="mini" aria-hidden="true"><svg><use href="#' + a.icon + '"/></svg></span>' +
+        '<span class="pc-item-body"><span class="pc-item-name"></span><span class="pc-item-desc"></span><span class="pc-item-path"></span></span>' +
+        '<span class="pc-item-action">' + COPY + '<span class="lbl">場所をコピー</span></span>';
+      b.querySelector('.pc-item-name').textContent = a.name;
+      b.querySelector('.pc-item-desc').textContent = a.desc;
+      b.querySelector('.pc-item-path').textContent = full;
+      b.addEventListener('click', function () {
+        copy(full).then(function () {
+          list.querySelectorAll('.is-copied').forEach(function (x) { x.classList.remove('is-copied'); x.querySelector('.lbl').textContent = '場所をコピー'; });
+          b.classList.add('is-copied'); b.querySelector('.lbl').textContent = 'コピーしました';
+          toast.textContent = '「' + a.name + '」の場所をコピーしました。エクスプローラーのアドレス欄に貼り付けて Enter を押してください。';
+        }, function () {
+          toast.textContent = 'コピーできませんでした。下の場所を手で入力してください：' + full;
+        });
+      });
+      li.appendChild(b); list.appendChild(li);
+    });
+
+    document.getElementById('pcAppsBtn').addEventListener('click', function () {
+      toast.textContent = '';
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    });
+    dlg.querySelector('.pc-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+    // 表示中のアプリ件数
+    var count = document.querySelector('.section-count');
+    var items = [].slice.call(document.querySelectorAll('.apps > li')).filter(function (li) { return li.offsetParent !== null; });
+    if (count) count.textContent = items.length + '件';
   })();
 
   if ('serviceWorker' in navigator) {
