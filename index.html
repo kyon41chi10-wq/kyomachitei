@@ -908,83 +908,20 @@
   </button>
 </main>
 
-<!-- パスワード保管庫 -->
-<dialog class="vault" id="vault" aria-labelledby="vault-title">
+<!-- パスワード一覧のメール送信 -->
+<dialog class="vault vault-send" id="vault" aria-labelledby="vault-title">
   <div class="v-head">
-    <h2 id="vault-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>パスワード保管庫</h2>
+    <h2 id="vault-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>パスワード一覧</h2>
     <button class="v-close v-icon-btn" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-
-  <div data-view="loading" class="v-body"><p class="v-muted">読み込み中…</p></div>
-
-  <form data-view="setup" class="v-body v-setup-form" hidden>
-    <p class="v-lead">はじめに、保管庫を開くための<strong>合言葉</strong>を決めてください。</p>
-    <ul class="v-hints">
-      <li>12文字以上（長いほど安全です）</li>
-      <li>忘れると一覧を開けなくなります。誰にも教えず、大切に控えてください。</li>
-    </ul>
-    <label class="v-field"><span>合言葉</span><input id="v-new1" type="password" autocomplete="new-password" data-autofocus required></label>
-    <label class="v-field"><span>合言葉（確認）</span><input id="v-new2" type="password" autocomplete="new-password" required></label>
-    <p class="v-error v-setup-error" role="alert" hidden></p>
-    <div class="v-actions"><button class="v-btn v-btn-primary" type="submit">作成する</button></div>
-  </form>
-
-  <form data-view="unlock" class="v-body v-unlock-form" hidden>
-    <p class="v-lead">合言葉を入力してください。</p>
-    <label class="v-field"><span>合言葉</span><input id="v-pass" type="password" autocomplete="current-password" data-autofocus></label>
-    <p class="v-error v-unlock-error" role="alert" hidden></p>
-    <p class="v-info v-pending-note" hidden>この端末に、まだ公開サイトへ保存していない変更があります。</p>
-    <div class="v-actions"><button class="v-btn v-btn-primary" type="submit">開く</button></div>
-  </form>
-
-  <div data-view="list" class="v-body" hidden>
-    <div class="v-dirty" hidden>
-      <p>変更があります。公開サイトに保存すると、他の端末でも見られるようになります。</p>
-      <button class="v-btn v-btn-primary v-publish" type="button">公開サイトに保存</button>
-    </div>
-    <div class="v-toolbar">
-      <input class="v-search" type="search" placeholder="検索" aria-label="検索">
-      <span class="v-count"></span>
-      <button class="v-btn v-btn-outline v-add" type="button">＋ 追加</button>
-    </div>
-    <ul class="v-list"></ul>
-    <p class="v-muted v-empty" hidden></p>
-    <div class="v-actions v-actions-split">
-      <button class="v-btn v-btn-ghost v-lock" type="button">ロックする</button>
-      <button class="v-btn v-btn-outline v-close" type="button">閉じる</button>
-    </div>
-  </div>
-
-  <form data-view="edit" class="v-body v-edit-form" hidden>
-    <p class="v-lead v-edit-title">追加</p>
-    <label class="v-field"><span>サービス名 <em>必須</em></span><input id="v-f-service" type="text" autocomplete="off" data-autofocus></label>
-    <label class="v-field"><span>ID・ユーザー名</span><input id="v-f-user" type="text" autocomplete="off"></label>
-    <label class="v-field"><span>パスワード <em>必須</em></span>
-      <span class="v-pass-wrap"><input id="v-f-pass" type="password" autocomplete="off"><button class="v-icon-btn v-toggle-pass" type="button" aria-label="表示切り替え"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
-    </label>
-    <label class="v-field"><span>URL</span><input id="v-f-url" type="url" inputmode="url" autocomplete="off" placeholder="https://"></label>
-    <label class="v-field"><span>メモ</span><textarea id="v-f-note" rows="2"></textarea></label>
-    <p class="v-error v-edit-error" role="alert" hidden></p>
-    <div class="v-actions v-actions-split">
-      <button class="v-btn v-btn-danger v-delete" type="button" hidden>削除</button>
-      <span class="v-spacer"></span>
-      <button class="v-btn v-btn-ghost v-cancel" type="button">キャンセル</button>
-      <button class="v-btn v-btn-primary" type="submit">保存</button>
-    </div>
-  </form>
-
-  <div data-view="publish" class="v-body" hidden>
-    <p class="v-lead">保存用ファイル <strong>vault.json</strong> をダウンロードしました。</p>
-    <p>次の手順で公開サイトに保存してください（中身は暗号化されています）。</p>
-    <ol class="v-steps">
-      <li>下のボタンでGitHubのアップロード画面を開く</li>
-      <li>ダウンロードした <strong>vault.json</strong> を画面に入れる</li>
-      <li>一番下の緑の「Commit changes」を押す</li>
-    </ol>
-    <p class="v-muted">1〜2分ほどで、他の端末からも新しい一覧が見られるようになります。</p>
-    <div class="v-actions v-actions-split">
-      <button class="v-btn v-btn-ghost v-publish-back" type="button">一覧に戻る</button>
-      <a class="v-btn v-btn-primary v-upload-link" target="_blank" rel="noopener">GitHubを開く</a>
+  <div class="v-body">
+    <p class="v-lead">登録しているメールアドレスに、パスワード一覧を送ります。</p>
+    <p class="v-muted">送り先は管理者のアドレスに決まっています。10分に1回まで送れます。</p>
+    <p class="v-info v-send-msg" role="status" hidden></p>
+    <p class="v-error v-send-err" role="alert" hidden></p>
+    <div class="v-actions">
+      <button class="v-btn v-btn-ghost v-close" type="button">閉じる</button>
+      <button class="v-btn v-btn-primary v-send" type="button">送信する</button>
     </div>
   </div>
 </dialog>
@@ -1028,7 +965,34 @@
   <span class="drawer-disabled" aria-disabled="true"><span class="mini"><svg><use href="#i-calendar"/></svg></span>会議<small class="drawer-note">準備中</small></span>
 </nav>
 
-<script src="vault.js" defer></script>
+<script>
+// 鍵マーク：登録アドレスへパスワード一覧をメール送信（Google Apps Script）
+(() => {
+  const URL_SEND = 'https://script.google.com/macros/s/AKfycbxVBzY8VN5dp7rJaeqt-wCunldeS6IKYJeABT0F9wo6jh9xgk5UYD0WnVvEdJ6Hod-guA/exec';
+  const dlg = document.getElementById('vault');
+  const btn = dlg.querySelector('.v-send');
+  const msg = dlg.querySelector('.v-send-msg');
+  const err = dlg.querySelector('.v-send-err');
+  const show = (el, text) => { msg.hidden = err.hidden = true; if (el) { el.textContent = text; el.hidden = false; } };
+  document.getElementById('vaultBtn').addEventListener('click', () => {
+    show(null); btn.disabled = false; btn.textContent = '送信する'; dlg.showModal();
+  });
+  dlg.querySelectorAll('.v-close').forEach(b => b.addEventListener('click', () => dlg.close()));
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.textContent = '送信中…'; show(null);
+    try {
+      const res = await fetch(URL_SEND, { method: 'POST', body: 'send', headers: { 'Content-Type': 'text/plain' } });
+      const r = await res.json();
+      if (r.ok) { show(msg, '送信しました。メールを確認してください（見たら削除してください）。'); btn.textContent = '送信済み'; return; }
+      if (r.message === 'too_soon') show(err, 'さきほど送信したばかりです。あと' + r.waitMinutes + '分ほど待ってから送ってください。');
+      else show(err, '送信できませんでした。少し待ってからもう一度お試しください。');
+    } catch (e) {
+      show(err, '送信できませんでした。インターネットにつながっているか確認してください。');
+    }
+    btn.disabled = false; btn.textContent = '送信する';
+  });
+})();
+</script>
 <script>
   /* ---------- 日付 ---------- */
   (function () {
