@@ -1,5 +1,5 @@
 // アプリ一覧ページをキャッシュして、すばやく開けるようにする
-const CACHE = 'kyomachitei-portal-v1';
+const CACHE = 'kyomachitei-portal-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

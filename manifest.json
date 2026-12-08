@@ -1,11 +1,11 @@
 {
-  "name": "京町亭 アプリ一覧",
+  "name": "京町亭 業務ポータル",
   "short_name": "京町亭アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ee",
-  "theme_color": "#6b4f3a",
+  "background_color": "#f7f6f3",
+  "theme_color": "#3b2a20",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
