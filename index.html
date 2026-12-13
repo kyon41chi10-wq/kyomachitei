@@ -721,9 +721,76 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
   }
+
+  /* ---------- 暗証番号ロック ---------- */
+  body.is-locked > :not(.lock):not(svg):not(script) { display: none !important; }
+  body:not(.is-locked) > .lock { display: none; }
+  .lock {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(160deg, var(--brown-900) 0%, var(--brown-800) 55%, #5a3a24 100%);
+    color: #f6e8d3; text-align: center; overflow-y: auto;
+  }
+  .lock-logo { display: flex; align-items: center; gap: 12px; color: #f1dfc4; }
+  .lock-logo svg { width: 64px; height: 34px; }
+  .lock-logo span { font-family: var(--mincho); font-size: 30px; letter-spacing: .14em; }
+  .lock-title { margin: 14px 0 2px; font-size: 15px; font-weight: 600; letter-spacing: .12em; }
+  .lock-sub { margin: 0; font-size: 12.5px; color: #d9c3a3; letter-spacing: .04em; }
+  .lock-dots { display: flex; gap: 18px; margin: 28px 0 10px; }
+  .lock-dots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px #e7cfae; transition: background-color .15s var(--ease); }
+  .lock-dots i.on { background: #f1dfc4; }
+  .lock-dots.shake { animation: lock-shake .4s; }
+  @keyframes lock-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .lock-msg { min-height: 1.5em; margin: 0 0 14px; font-size: 13px; color: #ffcfb8; }
+  .lock-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 22px; }
+  .lock-keys button {
+    width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .08); color: #fbf1e3;
+    font: 500 26px/1 var(--gothic); letter-spacing: 0;
+    box-shadow: inset 0 0 0 1px rgba(231, 207, 174, .28);
+    transition: background-color .12s var(--ease);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .lock-keys button:hover { background: rgba(255, 255, 255, .14); }
+  .lock-keys button:active { background: rgba(255, 255, 255, .26); }
+  .lock-keys button:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 3px; }
+  .lock-keys button:disabled { opacity: .4; cursor: default; }
+  .lock-keys .lock-del { background: transparent; box-shadow: none; font-size: 14px; letter-spacing: .06em; }
+  .lock-keys .lock-blank { visibility: hidden; }
+  @media (max-height: 600px) {
+    .lock-keys { grid-template-columns: repeat(3, 60px); gap: 10px 18px; }
+    .lock-keys button { width: 60px; height: 60px; font-size: 22px; }
+    .lock-dots { margin: 18px 0 8px; }
+  }
 </style>
 </head>
-<body>
+<body class="is-locked">
+
+<!-- 暗証番号ロック（開くたびに入力） -->
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-logo" aria-hidden="true">
+    <svg viewBox="0 0 76 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 19.5L38 3l35 16.5" stroke-width="2.4"/>
+      <path d="M11 19.5L38 7.2l27 12.3" stroke-width="1.1" opacity=".55"/>
+      <path d="M32.5 14.5h11v10h-11zM38 14.5v10M32.5 19.5h11" stroke-width="1.6" fill="currentColor" fill-opacity=".18"/>
+      <path d="M6 28.5c10-2.4 22-2.6 32-1.4s22 1.2 32-1.2" stroke-width="1.6"/>
+      <path d="M14 33.5c8-1.6 16-1.8 24-.9s16 .8 24-.8" stroke-width="1.1" opacity=".65"/>
+    </svg>
+    <span>京町亭</span>
+  </div>
+  <p class="lock-title" id="lock-title">業務ポータル</p>
+  <p class="lock-sub">暗証番号を入力してください</p>
+  <div class="lock-dots" id="lockDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p class="lock-msg" id="lockMsg" role="alert"></p>
+  <div class="lock-keys" id="lockKeys">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <span class="lock-blank"></span><button type="button" data-k="0">0</button><button type="button" class="lock-del" data-k="del" aria-label="1文字消す">消す</button>
+  </div>
+  <noscript><p class="lock-msg">このページを使うには JavaScript を有効にしてください。</p></noscript>
+</div>
 
 <!-- 共通の線画アイコン（24×24 / 線幅統一） -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1001,6 +1068,77 @@
 </nav>
 
 <script>
+// ---------- 暗証番号ロック：開くたび・画面から離れるたびに入力 ----------
+(function () {
+  var SALT = 'kyomachitei-portal:';
+  var PIN_HASH = 'ae06771df0eac728a007f683bdea0ca945ee28e8b77aebf55fae7f07e785ac91';   // 暗証番号のハッシュ（SHA-256）
+  var LEN = 4, MAX_MISS = 5, WAIT_SEC = 30;
+  var body = document.body;
+  var dots = document.getElementById('lockDots');
+  var msg = document.getElementById('lockMsg');
+  var keys = document.getElementById('lockKeys');
+  var pin = '', busy = false, miss = 0, waitUntil = 0;
+
+  function paint() {
+    [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i < pin.length); });
+  }
+  function hex(buf) {
+    return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function setDisabled(v) { [].forEach.call(keys.querySelectorAll('button'), function (b) { b.disabled = v; }); }
+  function countdown() {
+    var left = Math.ceil((waitUntil - Date.now()) / 1000);
+    if (left > 0) { msg.textContent = '間違いが続いたため、' + left + '秒お待ちください'; setTimeout(countdown, 500); }
+    else { msg.textContent = ''; miss = 0; setDisabled(false); }
+  }
+  function check() {
+    busy = true;
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT + pin)).then(function (h) {
+      busy = false;
+      if (hex(h) === PIN_HASH) { unlock(); return; }
+      miss++; pin = ''; paint();
+      dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+      if (miss >= MAX_MISS) { waitUntil = Date.now() + WAIT_SEC * 1000; setDisabled(true); countdown(); }
+      else msg.textContent = '暗証番号が違います';
+    });
+  }
+  function press(k) {
+    if (busy || Date.now() < waitUntil || !body.classList.contains('is-locked')) return;
+    if (k === 'del') pin = pin.slice(0, -1);
+    else if (pin.length < LEN) { pin += k; msg.textContent = ''; }
+    paint();
+    if (pin.length === LEN) check();
+  }
+  function unlock() {
+    pin = ''; paint(); msg.textContent = ''; miss = 0;
+    body.classList.remove('is-locked');
+    window.scrollTo(0, 0);
+  }
+  function lock() {
+    if (body.classList.contains('is-locked')) return;
+    [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); });
+    var closeBtn = document.getElementById('closeBtn');
+    if (body.classList.contains('menu-open') && closeBtn) closeBtn.click();
+    pin = ''; paint(); msg.textContent = '';
+    body.classList.add('is-locked');
+  }
+
+  keys.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-k]');
+    if (b) press(b.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!body.classList.contains('is-locked')) return;
+    if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
+  });
+  // スマホでアプリを切り替えた・画面を消した・前のページに戻ったときも、もう一度ロック
+  document.addEventListener('visibilitychange', function () { if (document.hidden) lock(); });
+  window.addEventListener('pagehide', lock);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) lock(); });
+})();
+</script>
+<script>
 // 鍵マーク：登録アドレスへパスワード一覧をメール送信（Google Apps Script）
 (() => {
   const URL_SEND = 'https://script.google.com/macros/s/AKfycbxVBzY8VN5dp7rJaeqt-wCunldeS6IKYJeABT0F9wo6jh9xgk5UYD0WnVvEdJ6Hod-guA/exec';
@@ -1183,7 +1321,7 @@
 
     // 表示中のアプリ件数
     var count = document.querySelector('.section-count');
-    var items = [].slice.call(document.querySelectorAll('.apps > li')).filter(function (li) { return li.offsetParent !== null; });
+    var items = [].slice.call(document.querySelectorAll('.apps > li')).filter(function (li) { return getComputedStyle(li).display !== 'none'; });
     if (count) count.textContent = items.length + '件';
   })();
 
