@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>パスワード設定状況｜京町亭</title>
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#4a2e1d">
+<style>
+:root{--brown:#4a2e1d;--mid:#8a6444;--ivory:#faf4ec;--card:#fffaf3;--text:#2f2219;--muted:#6f5e51;--line:#e3d3bf;--red:#b3341a;--green:#2f6b45;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ivory);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;min-height:46px;border:1px solid #c9b294;border-radius:8px;padding:8px 10px;background:#fff}
+textarea{font-family:Consolas,monospace;font-size:13px;line-height:1.45}
+:focus-visible{outline:2px solid var(--mid);outline-offset:2px}
+.btn{min-height:44px;padding:0 14px;border:1px solid #c9b294;border-radius:8px;background:#fff;font-weight:600}
+.btn.pri{background:var(--brown);border-color:var(--brown);color:#fff}.btn.sm{min-height:40px;font-size:14px;padding:0 12px}.btn:disabled{opacity:.5}
+header{background:var(--brown);color:#fbf1e3;display:flex;align-items:center;gap:10px;padding:env(safe-area-inset-top) 6px 0 16px;min-height:54px}
+header h1{font-size:17px;margin:0;flex:1}header button{background:none;border:0;color:inherit;min-height:44px;padding:0 10px;font-size:14px;text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:16px}
+.login{max-width:380px;margin:8vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.login h2{margin:0 0 4px;font-size:20px}label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+.err{color:var(--red);font-weight:600;font-size:14px;margin:10px 0 0}.muted{color:var(--muted);font-size:14px;margin:4px 0}
+.warn{border:2px solid var(--red);border-radius:10px;background:#fff;padding:12px 14px;margin:0 0 14px}.warn b{color:var(--red)}
+h2.t{font-size:18px;margin:22px 0 8px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.p h3{margin:0 0 4px;font-size:17px}.p h3 small{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0}
+.r .a{flex:1 1 210px;font-size:14px}.r .s{font-weight:700;font-size:14px;min-width:64px}.s.y{color:var(--green)}.s.n{color:var(--red)}
+.r .d{font-size:13px;color:var(--muted);min-width:128px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.set ol{padding-left:1.4em;margin:8px 0}.set li{margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+ul.ev{list-style:none;margin:0;padding:0}.ev li{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+dialog{border:0;border-radius:14px;padding:20px;width:min(92vw,440px);background:var(--card);color:var(--text)}dialog::backdrop{background:rgba(40,24,14,.45)}
+dialog h2{margin:0 0 8px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>パスワード設定状況</h1><button type="button" id="out" hidden>ログアウト</button></header>
+<main>
+  <form class="login" id="login" hidden>
+    <h2>管理者ログイン</h2>
+    <label for="nm">名前</label><select id="nm" required></select>
+    <label for="pw">パスワード</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="lerr" role="alert" hidden></p>
+    <div class="row"><button class="btn pri" id="go" type="submit">ログイン</button></div>
+  </form>
+  <div id="app" hidden></div>
+</main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  var URL_ = "https://drulwfyxfampqdkwboed.supabase.co", KEY = "sb_publishable_1fr-lXoK0pTamq3brnZrKw_RaxMjP6V", TK = "pwadmin-token";
+  var $ = function (i) { return document.getElementById(i); }, D = null, token = null, tt;
+  try { token = sessionStorage.getItem(TK); } catch (_) {}
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function key(s) { return String(s || "").replace(/[\s　]+/g, "").replace(/髙/g, "高"); }
+  function when(i) { var d = new Date(i), p = function (n) { return ("0" + n).slice(-2); }; return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + d.getHours() + ":" + p(d.getMinutes()); }
+  function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("on"); }, 4000); }
+  function rpc(n, a) {
+    return fetch(URL_ + "/rest/v1/rpc/" + n, { method: "POST", cache: "no-store", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(a || {}) })
+      .then(function (r) { return r.text().then(function (t) { var b = null; try { b = t ? JSON.parse(t) : null; } catch (_) {} if (!r.ok) { var e = new Error(b && b.message || "エラー(" + r.status + ")"); e.server = true; throw e; } return b; }); });
+  }
+  function call(n, a) { a = a || {}; a.p_token = token; return rpc(n, a).catch(function (e) { if (e.message === "SESSION") signOut("もう一度ログインしてください"); throw e; }); }
+  function msg(e) { return e.message === "SESSION" ? "もう一度ログインしてください" : e.server ? e.message : "通信できませんでした。もう一度お試しください"; }
+  function setToken(t) { token = t; try { if (t) sessionStorage.setItem(TK, t); else sessionStorage.removeItem(TK); } catch (_) {} }
+  function signOut(m) {
+    if (token) rpc("teishutsu_logout", { p_token: token }).catch(function () {});
+    setToken(null); D = null; $("app").innerHTML = ""; $("app").hidden = $("out").hidden = true; if ($("dlg").open) $("dlg").close();
+    $("login").hidden = false; $("pw").value = ""; $("lerr").textContent = m || ""; $("lerr").hidden = !m;
+    if (!$("nm").options.length) rpc("teishutsu_names").then(function (l) { $("nm").innerHTML = '<option value="">選んでください</option>' + l.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join(""); }).catch(function (e) { $("lerr").textContent = msg(e); $("lerr").hidden = false; });
+  }
+  $("out").addEventListener("click", function () { signOut(); });
+  $("login").addEventListener("submit", function (ev) {
+    ev.preventDefault(); $("lerr").hidden = true; $("go").disabled = true;
+    rpc("teishutsu_login", { p_name: $("nm").value, p_password: $("pw").value }).then(function (r) { setToken(r.token); return load(); }).catch(function (e) {
+      if (token) signOut(msg(e)); else { $("lerr").textContent = e.message === "NEEDS_PASSWORD" ? "パスワードが未設定です。先に提出物ボードで決めてください" : msg(e); $("lerr").hidden = false; }
+    }).then(function () { $("go").disabled = false; });
+  });
+  function load() { return call("pwadmin_data").then(function (d) { D = d; $("pw").value = ""; $("login").hidden = true; $("app").hidden = $("out").hidden = false; render(); }); }
+
+  var APP = { main: "提出物ボード・目標管理シート", hyoka: "第三者評価(暗証番号)" };
+  var KIND = { set: "本人が設定", temp: "仮パスワードを設定", clear: "未設定に戻した" };
+  function line(app, x) {
+    if (!x) return "";
+    return '<div class="r"><span class="a">' + APP[app] + '</span><span class="s ' + (x.has ? "y" : "n") + '">' + (x.has ? "設定済み" : "未設定") + '</span><span class="d">' +
+      (x.last ? when(x.last.at) + "<br>" + KIND[x.last.kind] : "") + "</span>" +
+      (app === "hyoka" && !x.has ? "" : '<button class="btn sm" type="button" data-app="' + app + '" data-id="' + esc(x.id) + '">' + (x.has ? "再設定" : "仮パスワード") + "</button>") + "</div>";
+  }
+  function script() {
+    return "const SECRET = '" + D.secret + "';\n" +
+"function mail_(subject, body) {\n  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, body);\n}\n" +
+"// 最初に1回だけ実行して、メール送信を許可する\nfunction setup() {\n  mail_('【京町亭】通知の準備ができました', 'この後、デプロイに進んでください。');\n}\n" +
+"function doPost(e) {\n  const d = JSON.parse(e.postData.contents);\n  if (d.secret !== SECRET) return ContentService.createTextOutput('ng');\n" +
+"  const app = d.app === 'hyoka' ? '第三者評価' : '提出物ボード・目標管理シート';\n" +
+"  if (d.type === 'test') mail_('【京町亭】テスト通知', '通知は正しく届いています。(' + d.at + ')');\n" +
+"  else mail_('【京町亭】' + d.name + 'さんがパスワードを設定しました',\n    d.name + 'さんが「' + app + '」のパスワードを設定しました。\\n日時:' + d.at + '\\n\\n本人に心当たりがない場合は、設定状況のページで再設定してください。\\nhttps://kyon41chi10-wq.github.io/kyomachitei/password/');\n" +
+"  return ContentService.createTextOutput('ok');\n}\n";
+  }
+  function render() {
+    var hy = {}, used = {}; D.hyoka.forEach(function (h) { hy[key(h.name)] = h; });
+    var no = D.main.filter(function (m) { return !m.has; }), adm = no.filter(function (m) { return m.is_admin; });
+    var rows = D.main.map(function (m) {
+      var h = hy[key(m.name)]; if (h) used[h.id] = 1;
+      return '<section class="p"><h3>' + esc(m.name) + (m.is_admin ? "<small>管理者</small>" : "") + "</h3>" + line("main", m) + line("hyoka", h) + "</section>";
+    }).join("") + D.hyoka.filter(function (h) { return !used[h.id]; }).map(function (h) { return '<section class="p"><h3>' + esc(h.name) + "<small>第三者評価だけに登録</small></h3>" + line("hyoka", h) + "</section>"; }).join("");
+    var hyNo = D.hyoka.filter(function (h) { return !h.has; }).length;
+    $("app").innerHTML =
+      (adm.length ? '<div class="warn"><b>管理者の' + adm.map(function (m) { return esc(m.name) + "さん"; }).join("、") + 'が未設定です。</b><br>先に他の人が設定すると、全員のシートを見られてしまいます。「仮パスワード」を設定して、本人に直接伝えてください。</div>' : "") +
+      '<p class="muted">未設定:' + APP.main + " " + no.length + "人 / 第三者評価 " + hyNo + "人。パスワードそのものは、安全のため誰にも表示できません。</p>" + rows +
+      '<h2 class="t">メールでお知らせ</h2><div class="set"><p style="margin:0"><b>' + (D.hook ? "設定済み" : "まだ設定していません") + "</b></p>" +
+      '<p class="muted">職員が自分でパスワードを決めると、メールが届きます。</p><details' + (D.hook ? "" : " open") + "><summary>設定のしかた</summary><ol>" +
+      '<li>通知を受け取りたいGoogleアカウントで <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Google Apps Script</a> を開きます。</li>' +
+      '<li>書いてある文字を全部消し、下の文字を貼り付けて保存します。<textarea id="gs" rows="7" readonly aria-label="貼り付ける文字"></textarea><button class="btn sm" type="button" data-do="copy">コピーする</button></li>' +
+      "<li>上の関数の欄で「setup」を選んで「実行」を押し、許可します。準備完了のメールが届きます。</li>" +
+      "<li>右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」。実行するユーザーは「自分」、アクセスできるユーザーは「全員」にして「デプロイ」を押します。</li>" +
+      "<li>出てきた「ウェブアプリ」のURLを下に貼り付けて保存し、「テスト送信」を押します。</li></ol></details>" +
+      '<label for="hook">ウェブアプリのURL</label><input id="hook" type="url" autocomplete="off" placeholder="' + (D.hook ? "保存済み(変えるときだけ入力)" : "https://script.google.com/macros/s/…/exec") + '">' +
+      '<div class="row"><button class="btn pri" type="button" data-do="hook">保存</button>' + (D.hook ? '<button class="btn" type="button" data-do="test">テスト送信</button><button class="btn" type="button" data-do="unhook">通知を止める</button>' : "") + "</div></div>" +
+      '<h2 class="t">最近の記録</h2>' + (D.events.length ? '<ul class="ev">' + D.events.map(function (e) { return "<li>" + when(e.at) + " " + esc(e.name) + "さん:" + KIND[e.kind] + (e.kind === "set" ? "" : "(" + esc(e.by_name) + ")") + "/" + APP[e.app] + "</li>"; }).join("") + "</ul>" : '<p class="muted">このページを作った後の設定・再設定が、ここに残ります。</p>');
+    $("gs").value = script();
+  }
+  function gen() { var c = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint32Array(8); crypto.getRandomValues(a); return [].map.call(a, function (n) { return c[n % c.length]; }).join(""); }
+  function find(app, id) { return D[app].filter(function (x) { return String(x.id) === id; })[0]; }
+  function ask(app, x) {
+    var d = $("dlg"), temp = app === "main";
+    d.innerHTML = "<h2>" + esc(x.name) + 'さんの再設定</h2><p class="muted">' + APP[app] + "</p>" +
+      (temp ? '<label for="np">仮パスワード(6文字以上)</label><input id="np" autocomplete="off" value="' + gen() + '"><p class="muted">本人に直接伝えてください。閉じると二度と表示できません。今のログインは切れます。</p>' : '<p>「未設定」に戻します。次に開いたとき、本人が新しい4桁を決めます。</p>') +
+      '<p class="err" id="derr" role="alert" hidden></p><div class="row">' + (temp ? '<button class="btn pri" type="button" data-r="temp">仮パスワードを設定</button>' : '<button class="btn pri" type="button" data-r="clear">未設定に戻す</button>') +
+      (temp && x.has && !x.is_admin ? '<button class="btn" type="button" data-r="clear">未設定に戻す</button>' : "") + '<button class="btn" type="button" data-r="x">やめる</button></div>' +
+      (temp && x.has && !x.is_admin ? '<p class="muted">「未設定に戻す」は、本人がその場ですぐ決められるときだけ使ってください。</p>' : "");
+    d.onclick = function (e) {
+      var b = e.target.closest("[data-r]"); if (!b) return; if (b.dataset.r === "x") { d.close(); return; }
+      var np = b.dataset.r === "temp" ? $("np").value.trim() : "";
+      if (b.dataset.r === "temp" && np.length < 6) { $("derr").textContent = "6文字以上にしてください"; $("derr").hidden = false; return; }
+      b.disabled = true;
+      call("pwadmin_reset", { p_app: app, p_id: String(x.id), p_password: np }).then(function () {
+        if (np) d.innerHTML = "<h2>設定しました</h2><p>" + esc(x.name) + 'さんの仮パスワード</p><p style="font:700 26px Consolas,monospace;letter-spacing:.08em;margin:6px 0">' + esc(np) + '</p><p class="muted">本人に直接伝えてください。閉じると二度と表示できません。</p><div class="row"><button class="btn pri" type="button" data-r="x">伝えたので閉じる</button></div>';
+        else { d.close(); toast(x.name + "さんを未設定に戻しました"); }
+        return load();
+      }).catch(function (er) { b.disabled = false; if ($("derr")) { $("derr").textContent = msg(er); $("derr").hidden = false; } });
+    };
+    d.showModal();
+  }
+  $("app").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-app]"); if (b) { ask(b.dataset.app, find(b.dataset.app, b.dataset.id)); return; }
+    b = e.target.closest("[data-do]"); if (!b) return; var k = b.dataset.do;
+    if (k === "copy") { navigator.clipboard.writeText($("gs").value).then(function () { toast("コピーしました"); }, function () { $("gs").select(); toast("選択しました。Ctrl+Cでコピーしてください"); }); return; }
+    if (k === "hook" && !$("hook").value.trim()) { toast("URLを貼り付けてください"); return; }
+    if (k === "unhook" && !confirm("メールのお知らせを止めますか?")) return;
+    b.disabled = true;
+    (k === "test" ? call("pwadmin_test_mail").then(function () { toast("テストを送りました。1〜2分でメールが届くか確認してください"); }) :
+      call("pwadmin_set_hook", { p_url: k === "hook" ? $("hook").value.trim() : "" }).then(function () { toast(k === "hook" ? "保存しました。テスト送信で確かめてください" : "通知を止めました"); return load(); }))
+      .catch(function (er) { toast(msg(er)); }).then(function () { b.disabled = false; });
+  });
+  if (token) load().catch(function (e) { if (token) signOut(msg(e)); }); else signOut();
+})();
+</script>
+</body>
+</html>
