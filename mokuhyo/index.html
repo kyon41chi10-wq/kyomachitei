@@ -46,6 +46,7 @@ textarea{display:block;line-height:1.6;resize:vertical;overflow:hidden}
 .bar .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .save{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
 .save.ok{color:var(--green)}.save.ng{color:var(--red);font-weight:700}
+.bar.many>:not(select){display:none}
 .wrap{padding:12px;max-width:1500px;margin:0 auto}
 .two{display:grid;gap:20px}
 .side{display:none}
@@ -70,6 +71,22 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
 .st th:first-child,.st td:first-child{text-align:left}
 .st td button{border:0;background:none;font-weight:700;color:var(--blue);text-decoration:underline;min-height:36px;padding:0;font-size:16px}
 .y{color:var(--green);font-weight:700}.n{color:#a3adc2}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.cbar .btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.cbar .only{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.cbar .only input{width:20px;height:20px;min-height:20px}
+.ccard{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin-bottom:14px;scroll-margin-top:120px}
+.ccard h2{font-size:18px;margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ccard .cst{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.ccard .cst.ok{color:var(--green)}.ccard .cst.ng{color:var(--red);font-weight:700}
+.cgrid{display:grid;gap:4px 18px}
+.cgrid .lbl{margin-top:8px}
+.ccard details{margin-top:10px;font-size:14px}
+.ccard summary{cursor:pointer;min-height:36px;color:var(--blue);font-weight:700;padding-top:6px}
+.ccard dt{font-weight:700;margin-top:8px}.ccard dd{margin:0;white-space:pre-wrap}
+.ccard textarea{min-height:120px}
+@media(min-width:800px){.cgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.tab{font-size:14px}}
 .loading{padding:30px;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 24px);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
@@ -129,6 +146,7 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
       <button class="tab" role="tab" data-tab="edit">入力</button>
       <button class="tab" role="tab" data-tab="view">シート・印刷</button>
       <button class="tab" role="tab" data-tab="all" id="tabAll" hidden>全員</button>
+      <button class="tab" role="tab" data-tab="com" id="tabCom" hidden>コメント</button>
     </nav>
     <div class="bar">
       <select id="year" aria-label="年度"></select>
@@ -150,6 +168,7 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
       <div id="views"></div>
     </section>
     <section id="pAll" hidden></section>
+    <section id="pCom" hidden></section>
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -174,6 +193,8 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
 
   var S = { token: get(sessionStorage, TOKEN_KEY) || get(localStorage, TOKEN_KEY), me: null, staff: null, year: thisYear(),
     data: {}, dirty: {}, saving: null, tab: "edit", list: [], retired: false, zoom: false, firstPw: false, held: null, seq: 0 };
+
+  var C = { rows: [], dirty: {}, busy: null, k: null, only: false, owner: null };   // コメントページ
 
   var toastT;
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 3500); }
@@ -448,8 +469,8 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
       if (i !== document.activeElement && i.value !== val(i.dataset.f)) { i.value = val(i.dataset.f); if (i.tagName === "TEXTAREA") grow(i); }
     });
   }
-  window.addEventListener("beforeunload", function (e) { if (hasDirty() || S.saving || (S.held && Object.keys(S.held.patch).length)) { e.preventDefault(); e.returnValue = ""; } });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && S.me && hasDirty()) flush(true).catch(function () {}); });
+  window.addEventListener("beforeunload", function (e) { if (hasDirty() || S.saving || cHas() || C.busy || (S.held && Object.keys(S.held.patch).length)) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && S.me) { if (hasDirty()) flush(true).catch(function () {}); if (cHas()) cFlush(true).catch(function () {}); } });
 
   $("form").addEventListener("input", function (e) {
     var k = e.target.dataset.f; if (!k) return;
@@ -482,16 +503,17 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
     }
     var mine = S.staff.id === S.me.id;
     $("who").textContent = S.me.name + (S.me.is_admin ? "(管理者)" : "");
-    $("tabAll").hidden = !S.me.is_admin;
+    $("tabAll").hidden = $("tabCom").hidden = !S.me.is_admin;
+    if (C.owner !== S.me.id) { C.owner = S.me.id; C.dirty = {}; } else if (cHas()) cFlush().catch(function () {});
     $("nm").textContent = S.staff.name + (retired ? "(退職者・閲覧のみ)" : "");
     $("btnMine").hidden = mine;
     status("", r.sheet ? "最終更新 " + when(r.sheet.updated_at) : "まだ記入がありません");
     $("login").hidden = true; $("app").hidden = false;
-    setTab(S.tab === "all" && !S.me.is_admin ? "edit" : S.tab);
+    setTab((S.tab === "all" || S.tab === "com") && !S.me.is_admin ? "edit" : S.tab);
     renderForm(); drawSheets();
   }
   function open(staffId, year, retiredId) {
-    return flush().then(function () {
+    return flushAll().then(function () {
       var seq = ++S.seq;
       return call(retiredId ? "mokuhyo_open_retired" : "mokuhyo_open", retiredId ? { p_id: retiredId } : { p_staff_id: staffId, p_year: year })
         .then(function (r) { if (seq !== S.seq) return; S.year = year; $("year").value = year; show(r, !!retiredId); });
@@ -500,7 +522,7 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
   function fail(e) { if (e.message !== "SESSION") toast(errMsg(e)); }
   $("year").addEventListener("change", function () {
     var y = +this.value, was = S.year;
-    open(S.retired ? null : S.staff.id, y).then(function () { if (S.tab === "all") loadAll(); }).catch(function (e) { $("year").value = was; fail(e); });
+    open(S.retired ? null : S.staff.id, y).then(function () { if (S.tab === "all") loadAll(); if (S.tab === "com") loadCom(); }).catch(function (e) { $("year").value = was; fail(e); });
   });
   $("btnMine").addEventListener("click", function () { open(null, S.year).catch(fail); });
   $("btnZoom").addEventListener("click", function () {
@@ -510,12 +532,13 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
   function setTab(t) {
     S.tab = t;
     [].forEach.call(document.querySelectorAll(".tab"), function (b) { b.setAttribute("aria-selected", b.dataset.tab === t); });
-    $("pEdit").hidden = t !== "edit"; $("pView").hidden = t !== "view"; $("pAll").hidden = t !== "all";
+    $("pEdit").hidden = t !== "edit"; $("pView").hidden = t !== "view"; $("pAll").hidden = t !== "all"; $("pCom").hidden = t !== "com";
+    document.querySelector(".bar").classList.toggle("many", t === "all" || t === "com");
   }
   document.querySelector(".tabs").addEventListener("click", function (e) {
     var b = e.target.closest(".tab"); if (!b) return;
     setTab(b.dataset.tab); window.scrollTo(0, 0);
-    if (S.tab === "all") flush().catch(function () {}).then(loadAll); else { growAll(); drawSheets(); }
+    if (S.tab === "all") flushAll().catch(function () {}).then(loadAll); else if (S.tab === "com") loadCom(); else { growAll(); drawSheets(); }
   });
 
   // ---------------------------------------------------------------
@@ -535,12 +558,14 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
         return '<tr><td><button type="button" data-i="' + i + '">' + esc(r.name) + "</button>" + (r.staff_id ? "" : ' <span class="hint">退職者</span>') + "</td>" + mk(has("vision")) + mk(has("expect")) +
           [1, 2, 3, 4].map(function (q) {
             if (!has("q" + q)) return '<td class="n">－</td>';
-            return has("c" + q) ? '<td class="y">コメント済</td>' : "<td>コメント待ち</td>";
+            return has("c" + q) ? '<td class="y">コメント済</td>' : '<td>' + (r.staff_id ? '<button type="button" data-goc="' + r.staff_id + '" data-q="c' + q + '" style="font-size:14px">コメント待ち</button>' : "コメント待ち") + "</td>";
           }).join("") + "<td>" + (r.updated_at ? when(r.updated_at) : "－") + "</td></tr>";
       }).join("") + '</tbody></table></div><p class="stitle">Excelからの取り込み</p><p class="hint">Excelから変換したファイル(.json)を選ぶと、名前が同じ人のシートに入ります。</p><button class="btn" type="button" id="btnImp">ファイルを選ぶ</button><input type="file" id="imp" accept=".json,application/json" hidden>';
   }
   $("pAll").addEventListener("click", function (e) {
     if (e.target.id === "btnImp") { $("imp").click(); return; }
+    var g = e.target.closest("[data-goc]");
+    if (g) { C.k = g.dataset.q; C.only = false; setTab("com"); loadCom(g.dataset.goc); return; }
     var b = e.target.closest("[data-i]"); if (!b) return;
     var r = S.list[+b.dataset.i];
     open(r.staff_id, S.year, r.staff_id ? null : r.sheet_id).then(function () { setTab("view"); window.scrollTo(0, 0); drawSheets(); }).catch(fail);
@@ -566,6 +591,109 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
   });
 
   // ---------------------------------------------------------------
+  //  コメント(管理者):全員分を1ページで書く
+  // ---------------------------------------------------------------
+  var CK = [["expect", "上司からの期待"], ["c1", "第1期"], ["c2", "第2期"], ["c3", "第3期"], ["c4", "第4期"]];
+  var cT, cSeq = 0;
+  function nowQ() { return "c" + (Math.floor(((new Date().getMonth() + 9) % 12) / 3) + 1); }   // 4~6月=c1 … 1~3月=c4
+  // dirty: { "年度|職員ID": { 項目: 文章 } }  ログインが切れても、同じ人が入り直せば続きから保存する
+  function cHas() { return Object.keys(C.dirty).length > 0; }
+  function cStat(id, y, cls, t) {
+    var el = y === S.year && document.querySelector('#pCom [data-st="' + id + '"]');
+    if (el) { el.className = "cst " + cls; el.textContent = t; }
+  }
+  function cFlush(keep) {
+    clearTimeout(cT);
+    if (C.busy) return C.busy.then(function () { return cFlush(keep); });
+    if (!cHas()) return Promise.resolve();
+    var batch = C.dirty, err = null; C.dirty = {};
+    C.busy = Promise.all(Object.keys(batch).map(function (key) {
+      var y = +key.split("|")[0], id = key.split("|")[1];
+      cStat(id, y, "", "保存中…");
+      return call("mokuhyo_save", { p_staff_id: id, p_year: y, p_patch: batch[key] }, keep).then(function (r) {
+        if (y === S.year) {
+          C.rows.forEach(function (x) { if (x.id === id) x.data = Object.assign({}, r.data, C.dirty[key]); });
+          if (S.staff && S.staff.id === id) { S.data = Object.assign({}, r.data, S.dirty); refreshInputs(); }
+        }
+        if (!C.dirty[key]) cStat(id, y, "ok", "保存しました " + when(r.updated_at));
+      }, function (e) {
+        err = e; C.dirty[key] = Object.assign({}, batch[key], C.dirty[key]);
+        cStat(id, y, "ng", "保存できていません");
+      });
+    })).then(function () {
+      C.busy = null;
+      if (err) {
+        if (err.message !== "SESSION") { toast(errMsg(err)); if (!err.server) cT = setTimeout(function () { cFlush().catch(function () {}); }, 10000); }
+        throw err;
+      }
+    });
+    return C.busy.then(function () { if (cHas()) return cFlush(keep); });
+  }
+  function flushAll() { return flush().then(function () { return cFlush(); }); }
+  function loadCom(focusId) {
+    var seq = ++cSeq, y = S.year;
+    if (!C.k) C.k = y === thisYear() ? nowQ() : "c4";
+    $("pCom").innerHTML = '<div class="loading">全員分を読み込み中…</div>';
+    return flushAll().then(function () { return call("mokuhyo_admin_list", { p_year: y }); }).then(function (l) {
+      return Promise.all(l.filter(function (r) { return r.staff_id; }).map(function (r) {
+        return call("mokuhyo_open", { p_staff_id: r.staff_id, p_year: y }).then(function (o) { return { id: r.staff_id, name: r.name, data: o.sheet ? o.sheet.data : {} }; });
+      }));
+    }).then(function (rows) {
+      if (seq !== cSeq || !S.me) return;
+      C.rows = rows; renderCom();
+      if (focusId) { var t = document.querySelector('#pCom textarea[data-id="' + focusId + '"]'); if (t) { t.closest(".ccard").scrollIntoView(); t.focus({ preventScroll: true }); } }
+    }).catch(function (e) {
+      if (seq === cSeq) $("pCom").innerHTML = '<div class="loading">' + esc(errMsg(e)) + '<br><button class="btn" type="button" data-cre="1">もう一度読み込む</button></div>';
+    });
+  }
+  function filledV(v) { return !!String(v || "").trim(); }
+  function count(v) { var n = String(v || "").length; return n + "文字" + (C.k !== "expect" && n > 90 ? "(90文字を超えると、印刷の字がかなり小さくなります)" : ""); }
+  function renderCom() {
+    var k = C.k, q = k === "expect" ? 0 : +k.charAt(1), qn = q ? "第" + q + "期" : "";
+    var list = C.rows.filter(function (r) { return !C.only || !filledV(r.data[k]); });
+    var left = C.rows.filter(function (r) { return !filledV(r.data[k]); }).length;
+    var ro = function (label, v) { return '<div><div class="lbl">' + label + '</div><div class="ro' + (filledV(v) ? "" : " none") + '">' + (filledV(v) ? esc(v) : "本人の記入がまだありません") + "</div></div>"; };
+    var dl = function (d, ks) {
+      return ks.map(function (x) {
+        var v = x[1].map(function (i) { return d[i]; }).filter(filledV).join("\n");
+        return v ? "<dt>" + x[0] + "</dt><dd>" + esc(v) + "</dd>" : "";
+      }).join("");
+    };
+    $("pCom").innerHTML = '<div class="cbar">' + CK.map(function (c) { return '<button class="btn" type="button" data-ck="' + c[0] + '" aria-pressed="' + (c[0] === k) + '">' + c[1] + "</button>"; }).join("") +
+      '<label class="only"><input type="checkbox" id="cOnly"' + (C.only ? " checked" : "") + ">コメント未記入の人だけ</label></div>" +
+      '<p class="hint">' + (left ? C.rows.length + "人中 " + left + "人が未記入です。" : C.rows.length + "人全員に記入済みです。") + "書くと自動で保存されます。</p>" +
+      (list.length ? "" : '<div class="loading">未記入の人はいません</div>') +
+      list.map(function (r) {
+        var d = r.data, id = "c_" + r.id, extra = "";
+        if (q) {
+          extra = dl(d, [["今年の目標", ["t1_1", "t1_2", "t1_3"]], ["強化ポイント", ["p1", "p2", "p3"]], ["個人方針", ["pol1", "pol2", "pol3"]]].concat(
+            q > 1 ? [["第" + (q - 1) + "期に本人が書いた内容", ["q" + (q - 1)]], ["第" + (q - 1) + "期の上司コメント", ["c" + (q - 1)]]] : [["上司からの期待", ["expect"]]]));
+        } else extra = dl(d, [["強み", ["strength"]], ["3年後の目標", ["t3_1", "t3_2", "t3_3"]], ["強化ポイント", ["p1", "p2", "p3"]], ["良かったところ", ["good"]], ["反省すべきところ", ["bad"]], ["個人方針", ["pol1", "pol2", "pol3"]]]);
+        return '<article class="ccard"><h2>' + esc(r.name) + '<span class="cst" role="status" data-st="' + r.id + '"></span></h2><div class="cgrid">' +
+          (q ? ro(qn + " 本人の記入", d["q" + q]) : ro("ビジョンと今年の目標", [d.vision, d.t1_1, d.t1_2, d.t1_3].filter(filledV).join("\n"))) +
+          '<div><label class="lbl" for="' + id + '">' + (q ? qn + " 上司コメント" : "上司からの期待") + '</label><textarea id="' + id + '" data-id="' + r.id + '" maxlength="2000">' + esc(d[k]) + '</textarea><div class="hint" data-n="' + r.id + '">' + count(d[k]) + "</div></div></div>" +
+          (extra ? "<details><summary>目標や前の内容を見る</summary><dl>" + extra + "</dl></details>" : "") + "</article>";
+      }).join("");
+    [].forEach.call(document.querySelectorAll("#pCom textarea"), grow);
+  }
+  $("pCom").addEventListener("input", function (e) {
+    var id = e.target.dataset.id; if (!id) return;
+    var key = S.year + "|" + id, v = e.target.value;
+    grow(e.target);
+    (C.dirty[key] = C.dirty[key] || {})[C.k] = v;
+    C.rows.forEach(function (r) { if (r.id === id) r.data = Object.assign({}, r.data, (function (o) { o[C.k] = v; return o; })({})); });
+    document.querySelector('#pCom [data-n="' + id + '"]').textContent = count(v);
+    cStat(id, S.year, "", "入力中…");
+    clearTimeout(cT); cT = setTimeout(function () { cFlush().catch(function () {}); }, 1200);
+  });
+  $("pCom").addEventListener("change", function (e) { if (e.target.id === "cOnly") { C.only = e.target.checked; renderCom(); } });
+  $("pCom").addEventListener("click", function (e) {
+    if (e.target.closest("[data-cre]")) { loadCom(); return; }
+    var b = e.target.closest("[data-ck]"); if (!b) return;
+    cFlush().catch(function () {}); C.k = b.dataset.ck; renderCom();
+  });
+
+  // ---------------------------------------------------------------
   //  ログイン
   // ---------------------------------------------------------------
   function loginErr(m) { $("lErr").textContent = m || ""; $("lErr").hidden = !m; }
@@ -581,8 +709,8 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
     if (n) rpc("teishutsu_needs_password", { p_name: n }).then(function (r) { if (q === fseq) setFirst(r === true); }).catch(function () {});
   }
   function showLogin(msg) {
-    S.staff = null; S.me = null; S.data = {}; S.list = []; S.seq++;
-    ["form", "side", "views", "pAll", "print"].forEach(function (i) { $(i).innerHTML = ""; });
+    S.staff = null; S.me = null; S.data = {}; S.list = []; C.rows = []; S.seq++;
+    ["form", "side", "views", "pAll", "pCom", "print"].forEach(function (i) { $(i).innerHTML = ""; });
     $("app").hidden = true; $("login").hidden = false; $("lPw").value = ""; $("lPw2").value = ""; loginErr(msg);
     rpc("teishutsu_names").then(function (ns) {
       var last = get(localStorage, NAME_KEY);
@@ -614,7 +742,8 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
     }).then(function () { $("lBtn").disabled = false; });
   });
   $("btnOut").addEventListener("click", function () {
-    flush().then(function () {
+    flushAll().then(function () {
+      C.dirty = {}; C.owner = null;
       var t = S.token; clearToken(); S.dirty = {}; S.held = null; S.year = thisYear(); $("year").value = S.year;
       if (t) rpc("teishutsu_logout", { p_token: t }).catch(function () {});
       showLogin();
