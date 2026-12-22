@@ -162,6 +162,7 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
         <button class="btn pri" type="button" data-print="both">2枚とも印刷</button>
         <button class="btn" type="button" data-print="1">ビジョンシートを印刷</button>
         <button class="btn" type="button" data-print="2">進捗表を印刷</button>
+        <button class="btn" type="button" id="btnPdf">PDFで保存</button>
       </div>
       <p class="hint">A4横・倍率100%で、Excelと同じ大きさに印刷されます。シートの欄を押すと入力に移ります。</p>
       <div class="zoom"><button class="btn" type="button" id="btnZoom" aria-pressed="false">拡大して見る</button></div>
@@ -402,6 +403,96 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
     x.font = "40px monospace"; var a = x.measureText(t).width;
     x.font = '40px "MS PGothic",monospace'; if (x.measureText(t).width !== a) document.documentElement.classList.add("nobold");
   })();
+  // ---------------------------------------------------------------
+  //  PDFで保存(印刷と同じシートを 300dpi の画像にして、A4横のPDFに入れる)
+  // ---------------------------------------------------------------
+  var PW = 3508, PH = 2480;
+  function sheetJpeg(n, d, name, y) {
+    var host = $("print"), p = sheetEl(n, d, nameKey(name), y);
+    host.appendChild(p); fit(p);
+    var el = p.firstChild.cloneNode(true); host.removeChild(p);
+    el.style.transform = "none";
+    var css = "";
+    [].forEach.call(document.styleSheets, function (st) {
+      try { [].forEach.call(st.cssRules, function (r) { if (r.selectorText && (/^\.sheet/.test(r.selectorText) || r.selectorText === "*")) css += r.cssText; }); } catch (_) {}
+    });
+    var wrap = document.createElement("div"), sty = document.createElement("style");
+    wrap.style.cssText = "position:relative;width:1683.36px;height:1190.4px;background:#fff"; sty.textContent = css;
+    wrap.appendChild(sty); wrap.appendChild(el);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + '" height="' + PH + '" viewBox="0 0 1683.36 1190.4" preserveAspectRatio="none"><foreignObject x="0" y="0" width="1683.36" height="1190.4">' +
+      new XMLSerializer().serializeToString(wrap) + "</foreignObject></svg>";
+    return new Promise(function (ok, ng) {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement("canvas"); c.width = PW; c.height = PH;
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); x.drawImage(im, 0, 0, PW, PH);
+        c.toBlob(function (b) { c.width = c.height = 0; if (b) b.arrayBuffer().then(ok, ng); else ng(new Error("PDFを作れませんでした")); }, "image/jpeg", .9);
+      };
+      im.onerror = function () { ng(new Error("PDFを作れませんでした")); };
+      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+  function makePdf(imgs) {
+    var parts = [], pos = 0, at = [], enc = new TextEncoder();
+    var w = function (x) { var u = typeof x === "string" ? enc.encode(x) : new Uint8Array(x); parts.push(u); pos += u.length; };
+    var obj = function (n, t) { at[n] = pos; w(n + " 0 obj\n" + t + "\nendobj\n"); };
+    w("%PDF-1.4\n");
+    obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+    obj(2, "<</Type/Pages/Count " + imgs.length + "/Kids[" + imgs.map(function (_, i) { return (3 + i * 3) + " 0 R"; }).join(" ") + "]>>");
+    imgs.forEach(function (b, i) {
+      var n = 3 + i * 3, c = "q 841.89 0 0 595.28 0 0 cm /I Do Q";
+      obj(n, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I " + (n + 2) + " 0 R>>>>/Contents " + (n + 1) + " 0 R>>");
+      obj(n + 1, "<</Length " + c.length + ">>stream\n" + c + "\nendstream");
+      at[n + 2] = pos;
+      w((n + 2) + " 0 obj\n<</Type/XObject/Subtype/Image/Width " + PW + "/Height " + PH + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + b.byteLength + ">>stream\n");
+      w(b); w("\nendstream\nendobj\n");
+    });
+    var x = pos;
+    w("xref\n0 " + at.length + "\n0000000000 65535 f \n" + at.slice(1).map(function (p) { return ("000000000" + p).slice(-10) + " 00000 n \n"; }).join(""));
+    w("trailer<</Size " + at.length + "/Root 1 0 R>>\nstartxref\n" + x + "\n%%EOF");
+    return new Blob(parts, { type: "application/pdf" });
+  }
+  function personPdf(d, name, y) {
+    return sheetJpeg(1, d, name, y).then(function (a) { return sheetJpeg(2, d, name, y).then(function (b) { return makePdf([a, b]); }); });
+  }
+  function pdfName(name, y) { return y + "年度_目標管理シート_" + nameKey(name).replace(/[\\\/:*?"<>|]/g, "_") + ".pdf"; }
+  function download(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  $("btnPdf").addEventListener("click", function () {
+    var b = this, t = b.textContent, nm = S.staff.name, y = S.year; b.disabled = true; b.textContent = "作成中…";
+    personPdf(S.data, nm, y).then(function (p) { download(p, pdfName(nm, y)); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; b.textContent = t; });
+  });
+  function savePdfAll(b) {
+    var y = S.year, t = b.textContent, dir = null, done = 0, skip = [], used = {};
+    var pick = window.showDirectoryPicker ? window.showDirectoryPicker({ mode: "readwrite" }) : Promise.resolve(null);
+    b.disabled = true; b.textContent = "準備中…";
+    pick.then(function (h) {
+      if (!h) return;
+      var d = new Date(), pad = function (n) { return ("0" + n).slice(-2); };
+      return h.getDirectoryHandle("目標管理シート_" + y + "年度_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), { create: true }).then(function (x) { dir = x; });
+    }).then(flushAll).then(function () { return call("mokuhyo_admin_list", { p_year: y }); }).then(function (list) {
+      var go = list.filter(function (r) { if (r.filled.length) return true; if (r.staff_id) skip.push(r.name); return false; });
+      return go.reduce(function (p, r, i) {
+        return p.then(function () {
+          b.textContent = "保存中… " + (i + 1) + " / " + go.length + "人";
+          return call(r.staff_id ? "mokuhyo_open" : "mokuhyo_open_retired", r.staff_id ? { p_staff_id: r.staff_id, p_year: y } : { p_id: r.sheet_id });
+        }).then(function (o) { return personPdf(o.sheet.data, r.name, y); }).then(function (blob) {
+          var base = r.name + (r.staff_id ? "" : "(退職者)"), nm = base, k = 2;
+          while (used[nameKey(nm)]) nm = base + "_" + k++;
+          used[nameKey(nm)] = 1;
+          if (!dir) { download(blob, pdfName(nm, y)); done++; return new Promise(function (ok) { setTimeout(ok, 400); }); }
+          return dir.getFileHandle(pdfName(nm, y), { create: true }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(blob).then(function () { return w.close(); }); }).then(function () { done++; });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      alert(done + "人分を保存しました。" + (dir ? "\nフォルダ:" + dir.name : "") + (skip.length ? "\n\nまだ記入がないため保存していない人:\n" + skip.join("、") : ""));
+    }).catch(function (e) {
+      if (e.name === "AbortError") return;
+      alert("途中で止まりました(" + done + "人分は保存済み)。\n" + (e.name === "NotAllowedError" ? "フォルダへの保存が許可されませんでした。" : e.message === "SESSION" || e.server || e instanceof TypeError ? errMsg(e) : e.message));
+    }).then(function () { b.disabled = false; b.textContent = t; });
+  }
   var titleWas = document.title;
   window.addEventListener("beforeprint", function () { if (!which) buildPrint(); });
   window.addEventListener("afterprint", function () { which = null; document.title = titleWas; });
@@ -560,9 +651,10 @@ table.st{border-collapse:collapse;width:100%;min-width:560px}
             if (!has("q" + q)) return '<td class="n">－</td>';
             return has("c" + q) ? '<td class="y">コメント済</td>' : '<td>' + (r.staff_id ? '<button type="button" data-goc="' + r.staff_id + '" data-q="c' + q + '" style="font-size:14px">コメント待ち</button>' : "コメント待ち") + "</td>";
           }).join("") + "<td>" + (r.updated_at ? when(r.updated_at) : "－") + "</td></tr>";
-      }).join("") + '</tbody></table></div><p class="stitle">Excelからの取り込み</p><p class="hint">Excelから変換したファイル(.json)を選ぶと、名前が同じ人のシートに入ります。</p><button class="btn" type="button" id="btnImp">ファイルを選ぶ</button><input type="file" id="imp" accept=".json,application/json" hidden>';
+      }).join("") + '</tbody></table></div><p class="stitle">全員分をPCに保存</p><p class="hint">記入のある人だけ、1人1つのPDF(ビジョンシートと進捗表の2ページ)にして保存します。保存する場所を選ぶと、その中に日付つきのフォルダを作ります。</p><button class="btn" type="button" id="btnPdfAll">全員分をPDFで保存</button><p class="stitle">Excelからの取り込み</p><p class="hint">Excelから変換したファイル(.json)を選ぶと、名前が同じ人のシートに入ります。</p><button class="btn" type="button" id="btnImp">ファイルを選ぶ</button><input type="file" id="imp" accept=".json,application/json" hidden>';
   }
   $("pAll").addEventListener("click", function (e) {
+    if (e.target.id === "btnPdfAll") { savePdfAll(e.target); return; }
     if (e.target.id === "btnImp") { $("imp").click(); return; }
     var g = e.target.closest("[data-goc]");
     if (g) { C.k = g.dataset.q; C.only = false; setTab("com"); loadCom(g.dataset.goc); return; }
